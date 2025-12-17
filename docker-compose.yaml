@@ -1,0 +1,63 @@
+# services: 
+#   sentiment-api:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     container_name: myfirst-container
+#     ports: 
+#       - "5000:5000"
+#     environment:
+#       - PYTHONUNBUFFERED=1
+#     networks:
+#       - devops-network
+
+# networks:
+#   devops-network:
+#     driver: bridge
+
+
+
+# docker-compose.yaml
+services:
+  sentiment_api:
+    build: .
+    container_name: sentiment_apis_lr
+    ports:
+      - "5000:5000"   # Flask API port
+    volumes:
+      - model_data:/app/models  # Persist your model/vectorizer
+    environment:
+      REDIS_HOST: sentiment_redis
+      REDIS_PORT: 6379
+      DB_HOST: sentiment_db_lr
+      DB_NAME: sentiment_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    depends_on:
+      - sentiment_db
+      - sentiment_redis
+
+  sentiment_db:
+    image: postgres:15
+    container_name: sentiment_db_lr
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sentiment_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  sentiment_redis:
+    image: redis:7
+    container_name: sentiment_redis_lr
+    restart: always
+    ports:
+      - "6399:6399"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  model_data:
+  postgres_data:
+  redis_data:
