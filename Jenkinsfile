@@ -1,47 +1,24 @@
 pipeline {
     agent any
-
-    environment {
-        DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds') 
-        IMAGE_NAME = "rohit/twittes_lr-sentiment_api"
-        IMAGE_TAG = "latest"
-    }
-
     stages {
-
-        stage('Checkout') {
-            steps {
-                echo "Cloning repo..."
-                checkout scm
-            }
-        }
-
         stage('Build Docker Image') {
             steps {
-                script {
-                    echo "Building Docker image..."
-                    sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
+                node {
+                    sh 'docker build -t your-image-name:latest .'
                 }
             }
         }
-
-        stage('Push to Docker Registry') {
+        stage('Push Docker Image') {
             steps {
-                script {
-                    echo "Logging into Docker Hub..."
-                    sh "echo ${DOCKERHUB_CREDENTIALS_PSW} | docker login -u ${DOCKERHUB_CREDENTIALS_USR} --password-stdin"
-                    
-                    echo "Pushing Docker image..."
-                    sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
+                node {
+                    withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'rohitkumbhar7009
+
+', passwordVariable: 'Gulmatr@7009')]) {
+                        sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
+                        sh 'docker push your-image-name:latest'
+                    }
                 }
             }
-        }
-    }
-
-    post {
-        always {
-            echo 'Cleaning up...'
-            sh "docker logout"
         }
     }
 }
